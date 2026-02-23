@@ -1,8 +1,6 @@
-// Config
 const API_URL = 'http://localhost:3333/api';
 const DEFAULT_IMAGE = 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=500&auto=format&fit=crop';
 
-// DOM Elements
 const navBtns = {
     home: document.getElementById('nav-home'),
     add: document.getElementById('nav-add')
@@ -21,44 +19,39 @@ const els = {
     btnEmptyAdd: document.getElementById('btn-empty-add')
 };
 
-// State
 let products = [];
 
-// App Initialization
 function init() {
     setupEventListeners();
     fetchProducts();
 }
 
 function setupEventListeners() {
-    // Navigation
     navBtns.home.addEventListener('click', () => switchView('home'));
     navBtns.add.addEventListener('click', () => switchView('add'));
     els.btnEmptyAdd.addEventListener('click', () => switchView('add'));
 
-    // Header title click => Go Home
     document.querySelector('header h1').addEventListener('click', () => switchView('home'));
 
-    // Form submission
     els.form.addEventListener('submit', handleAddProduct);
 }
 
-// Navigation Logic
 function switchView(viewName) {
-    // Update nav active state
     if (viewName === 'home') {
         navBtns.home.classList.add('active');
-        fetchProducts(); // Refresh list when going home
+        fetchProducts();
     } else {
         navBtns.home.classList.remove('active');
     }
 
-    // Hide all views, show target view
-    Object.values(views).forEach(v => v.classList.remove('active-view'));
+    Object.values(views).forEach(v => {
+        v.classList.remove('active-view');
+        v.classList.add('hidden');
+    });
     views[viewName].classList.add('active-view');
+    views[viewName].classList.remove('hidden');
 }
 
-// API Interactions & Render Logic
 async function fetchProducts() {
     toggleUIState('loading');
 
@@ -76,26 +69,30 @@ async function fetchProducts() {
         }
     } catch (err) {
         console.error('Fetch error:', err);
-        els.error.textContent = 'Erro ao conectar com o servidor. Verifique se o backend está rodando na porta 3333.';
+        els.error.textContent = 'Erro ao conectar. Verifique o backend.';
         toggleUIState('error');
     }
 }
 
-// Render Logic function
 function renderProducts(items) {
     els.productsGrid.innerHTML = items.map(p => `
         <div class="card" data-id="${p.id}">
             <div class="card-img-container">
-                <img 
-                    src="${p.image_url || DEFAULT_IMAGE}" 
-                    alt="Capa do álbum ${escapeHTML(p.title)}" 
+                <img
+                    src="${p.image_url || DEFAULT_IMAGE}"
+                    alt="Capa do álbum ${escapeHTML(p.title)}"
                     class="card-img"
                     onerror="this.src='${DEFAULT_IMAGE}'"
                 >
             </div>
             <div class="card-content">
                 <h3 class="card-title">${escapeHTML(p.title)}</h3>
-                <p class="card-artist">${escapeHTML(p.artist)}</p>
+                <p class="card-artist" style="margin-bottom:0.2rem;">${escapeHTML(p.artist)}</p>
+                <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
+                    ${p.category ? `<span style="background-color: var(--accent-color); color: white; padding: 2px 8px; border-radius: 12px; margin-bottom: 0.4rem; display: inline-block; font-size: 0.75rem; font-weight: 600;">${escapeHTML(p.category)}</span><br>` : ''}
+                    ${p.genre ? `<span>${escapeHTML(p.genre)}</span>` : ''}
+                    ${p.release_year ? `<span> • ${p.release_year}</span>` : ''}
+                </div>
                 <div class="card-price-container">
                     <div class="card-price">R$ ${Number(p.price).toFixed(2).replace('.', ',')}</div>
                 </div>
@@ -111,11 +108,20 @@ async function handleAddProduct(e) {
     e.preventDefault();
 
     const formData = new FormData(els.form);
+
+    let parsedPrice = formData.get('price');
+    if (typeof parsedPrice === 'string') {
+        parsedPrice = parsedPrice.replace(',', '.');
+    }
+
     const productData = {
         title: formData.get('title'),
         artist: formData.get('artist'),
-        price: parseFloat(formData.get('price')),
-        image_url: formData.get('image_url')
+        category: formData.get('category'),
+        release_year: formData.get('release_year') ? parseInt(formData.get('release_year'), 10) : null,
+        genre: formData.get('genre'),
+        price: parseFloat(parsedPrice),
+        image_url: formData.get('image_url') || ''
     };
 
     setFormLoading(true);
@@ -129,9 +135,8 @@ async function handleAddProduct(e) {
 
         if (!response.ok) throw new Error('Erro ao salvar no servidor');
 
-        // Success
         els.form.reset();
-        switchView('home'); // Go back to list
+        switchView('home');
 
     } catch (err) {
         console.error('Save error:', err);
@@ -150,7 +155,6 @@ window.deleteProduct = async function (id) {
         });
 
         if (response.ok) {
-            // Remove from local array and re-render
             products = products.filter(p => p.id !== id);
             if (products.length === 0) {
                 toggleUIState('empty');
@@ -166,7 +170,6 @@ window.deleteProduct = async function (id) {
     }
 };
 
-// UI Helpers
 function toggleUIState(state) {
     els.loading.classList.add('hidden');
     els.error.classList.add('hidden');
@@ -199,5 +202,4 @@ function escapeHTML(str) {
     );
 }
 
-// Start Application
 init();

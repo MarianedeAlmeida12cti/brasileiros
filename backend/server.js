@@ -25,10 +25,25 @@ async function initDB() {
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 title VARCHAR(255) NOT NULL,
                 artist VARCHAR(255) NOT NULL,
+                category VARCHAR(255),
+                release_year INT,
+                genre VARCHAR(255),
                 price DECIMAL(10, 2) NOT NULL,
                 image_url VARCHAR(500)
             )
         `);
+
+        // Add columns if they do not exist
+        try {
+            await connection.query('ALTER TABLE mariane_music_products ADD COLUMN category VARCHAR(255)');
+        } catch (e) { }
+        try {
+            await connection.query('ALTER TABLE mariane_music_products ADD COLUMN release_year INT');
+        } catch (e) { }
+        try {
+            await connection.query('ALTER TABLE mariane_music_products ADD COLUMN genre VARCHAR(255)');
+        } catch (e) { }
+
         console.log('Database initialized successfully.');
         await connection.end();
     } catch (error) {
@@ -52,14 +67,14 @@ app.get('/api/products', async (req, res) => {
 // POST product
 app.post('/api/products', async (req, res) => {
     try {
-        const { title, artist, price, image_url } = req.body;
+        const { title, artist, category, release_year, genre, price, image_url } = req.body;
         const connection = await mysql.createConnection(dbConfig);
         const [result] = await connection.query(
-            'INSERT INTO mariane_music_products (title, artist, price, image_url) VALUES (?, ?, ?, ?)',
-            [title, artist, price, image_url]
+            'INSERT INTO mariane_music_products (title, artist, category, release_year, genre, price, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [title, artist, category, release_year, genre, price, image_url]
         );
         await connection.end();
-        res.status(201).json({ id: result.insertId, title, artist, price, image_url });
+        res.status(201).json({ id: result.insertId, title, artist, category, release_year, genre, price, image_url });
     } catch (error) {
         console.error('Error saving product:', error);
         res.status(500).json({ error: 'Failed to save product' });
