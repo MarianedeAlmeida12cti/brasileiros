@@ -18,6 +18,17 @@
     --success-color: #6D4C41;
 }
 
+body.dark-mode {
+    --bg-color: #2D1B15;
+    --text-main: #F8F5F2;
+    --text-muted: #D7CCC8;
+    --accent-color: #A1887F;
+    --accent-hover: #8D6E63;
+    --card-bg: #3E2723;
+    --border-color: #5D4037;
+    --success-color: #A1887F;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -41,6 +52,11 @@ header {
     top: 0;
     z-index: 10;
     box-shadow: 0 4px 15px -10px rgba(62, 39, 35, 0.1);
+}
+
+body.dark-mode header {
+    background-color: rgba(45, 27, 21, 0.95);
+    box-shadow: 0 4px 15px -10px rgba(0, 0, 0, 0.5);
 }
 
 .header-container {
@@ -219,6 +235,10 @@ main {
     transition: all 0.2s;
 }
 
+body.dark-mode .sort-container select {
+    background-color: #4E342E;
+}
+
 .sort-container select:focus {
     border-color: var(--accent-color);
     box-shadow: 0 0 0 2px rgba(141, 110, 99, 0.2);
@@ -233,6 +253,49 @@ main {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 2rem;
+}
+
+.grid.small-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1rem;
+}
+
+.grid.small-grid .card-img-container {
+    height: 130px;
+}
+
+.grid.small-grid .card-content {
+    padding: 0.75rem;
+}
+
+.grid.small-grid .card-title {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.grid.small-grid .card-artist {
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.grid.small-grid .card-content>div:nth-child(3) {
+    display: none;
+    /* Hide genre/year tags in small view to save space */
+}
+
+.grid.small-grid .card-price {
+    font-size: 1rem;
+}
+
+.grid.small-grid .delete-btn {
+    padding: 0.4rem;
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
 }
 
 .card {
@@ -346,6 +409,11 @@ main {
     font-family: var(--font-family);
     font-size: 1rem;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+body.dark-mode .form-group input,
+body.dark-mode .form-group select {
+    background-color: #4E342E;
 }
 
 .form-group input:focus,

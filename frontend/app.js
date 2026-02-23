@@ -17,7 +17,9 @@ const els = {
     form: document.getElementById('add-product-form'),
     submitBtn: document.getElementById('submit-btn'),
     btnEmptyAdd: document.getElementById('btn-empty-add'),
-    sortSelect: document.getElementById('sort-select')
+    sortSelect: document.getElementById('sort-select'),
+    btnGridToggle: document.getElementById('btn-grid-toggle'),
+    btnThemeToggle: document.getElementById('btn-theme-toggle')
 };
 
 let products = [];
@@ -43,6 +45,21 @@ function setupEventListeners() {
             }
         });
     }
+
+    if (els.btnGridToggle) els.btnGridToggle.addEventListener('click', toggleGridSize);
+    if (els.btnThemeToggle) els.btnThemeToggle.addEventListener('click', toggleTheme);
+}
+
+function toggleGridSize() {
+    els.productsGrid.classList.toggle('small-grid');
+    const isSmall = els.productsGrid.classList.contains('small-grid');
+    els.btnGridToggle.textContent = isSmall ? 'Grade Maior' : 'Grade Menor';
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    els.btnThemeToggle.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
 }
 
 function switchView(viewName) {
@@ -102,6 +119,12 @@ function renderProducts(items) {
             break;
         case 'category':
             sortedItems.sort((a, b) => (a.category || '').localeCompare(b.category || ''));
+            break;
+        case 'price_asc':
+            sortedItems.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+            break;
+        case 'price_desc':
+            sortedItems.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
             break;
     }
 
