@@ -16,7 +16,8 @@ const els = {
     empty: document.getElementById('empty-state'),
     form: document.getElementById('add-product-form'),
     submitBtn: document.getElementById('submit-btn'),
-    btnEmptyAdd: document.getElementById('btn-empty-add')
+    btnEmptyAdd: document.getElementById('btn-empty-add'),
+    sortSelect: document.getElementById('sort-select')
 };
 
 let products = [];
@@ -34,6 +35,14 @@ function setupEventListeners() {
     document.querySelector('header h1').addEventListener('click', () => switchView('home'));
 
     els.form.addEventListener('submit', handleAddProduct);
+
+    if (els.sortSelect) {
+        els.sortSelect.addEventListener('change', () => {
+            if (products && products.length > 0) {
+                renderProducts(products);
+            }
+        });
+    }
 }
 
 function switchView(viewName) {
@@ -75,7 +84,28 @@ async function fetchProducts() {
 }
 
 function renderProducts(items) {
-    els.productsGrid.innerHTML = items.map(p => `
+    const sortValue = els.sortSelect ? els.sortSelect.value : 'newest';
+    let sortedItems = [...items];
+
+    switch (sortValue) {
+        case 'newest':
+            sortedItems.sort((a, b) => b.id - a.id);
+            break;
+        case 'oldest':
+            sortedItems.sort((a, b) => a.id - b.id);
+            break;
+        case 'name_asc':
+            sortedItems.sort((a, b) => a.title.localeCompare(b.title));
+            break;
+        case 'artist_asc':
+            sortedItems.sort((a, b) => a.artist.localeCompare(b.artist));
+            break;
+        case 'category':
+            sortedItems.sort((a, b) => (a.category || '').localeCompare(b.category || ''));
+            break;
+    }
+
+    els.productsGrid.innerHTML = sortedItems.map(p => `
         <div class="card" data-id="${p.id}">
             <div class="card-img-container">
                 <img

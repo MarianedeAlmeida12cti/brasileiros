@@ -24,6 +24,16 @@
         <section id="view-home" class="view active-view">
             <div class="view-header">
                 <h2>Produtos Disponíveis</h2>
+                <div class="sort-container">
+                    <label for="sort-select">Ordenar por:</label>
+                    <select id="sort-select">
+                        <option value="newest">Adicionado Recentemente</option>
+                        <option value="oldest">Adicionado Primeiro</option>
+                        <option value="name_asc">Nome (Ordem Alfabética)</option>
+                        <option value="artist_asc">Artista</option>
+                        <option value="category">Categoria</option>
+                    </select>
+                </div>
             </div>
 
             <div id="loading" class="loading-state">Carregando produtos...</div>
